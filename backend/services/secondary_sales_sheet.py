@@ -330,7 +330,7 @@ def parse_secondary_sheet(raw, products, month=None, filename=""):
             row_has_data = True
             lines.append({
                 "stockist": stockist,
-                "week": min(week, 4),
+                "week": min(week, 5),
                 "source_product_name": source_name,
                 "product_id": product.id if product else None,
                 "product_name": product.name if product else None,
@@ -346,8 +346,8 @@ def parse_secondary_sheet(raw, products, month=None, filename=""):
         if row_has_data and not product:
             unmatched[source_name] = unmatched.get(source_name, 0) + 1
 
-    if any(week > 4 for _, week, _, _ in columns):
-        warnings.append("Week 5 figures were added into Week 4.")
+    if any(week > 5 for _, week, _, _ in columns):
+        warnings.append("Figures after Week 5 were added into Week 5.")
     if missing_rate:
         warnings.append(f"No rate on the sheet or in the Product Master for: {', '.join(missing_rate)}. Their value is counted as 0.")
     if bad_cells:

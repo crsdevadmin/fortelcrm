@@ -24,7 +24,7 @@ PRODUCTS = [
 ]
 
 
-def workbook_bytes(sheet_name="October", stockists=("Medicine House CBE", "Nest"), rows=(), rate=True):
+def workbook_bytes(sheet_name="October", stockists=("Medicine House CBE", "Nest"), rows=(), rate=True, weeks=4):
     wb = Workbook()
     ws = wb.active
     ws.title = sheet_name
@@ -32,13 +32,14 @@ def workbook_bytes(sheet_name="October", stockists=("Medicine House CBE", "Nest"
     col = first
     for stockist in stockists:
         ws.cell(1, col, stockist)
-        ws.merge_cells(start_row=1, start_column=col, end_row=1, end_column=col + 9)
-        for index, label in enumerate(["Week 1", "Week 2", "Week 3", "Week 4", "Total Month"]):
+        labels = [f"Week {w}" for w in range(1, weeks + 1)] + ["Total Month"]
+        ws.merge_cells(start_row=1, start_column=col, end_row=1, end_column=col + len(labels) * 2 - 1)
+        for index, label in enumerate(labels):
             ws.cell(2, col + index * 2, label)
             ws.merge_cells(start_row=2, start_column=col + index * 2, end_row=2, end_column=col + index * 2 + 1)
             ws.cell(3, col + index * 2, "Sales")
             ws.cell(3, col + index * 2 + 1, "Closing")
-        col += 10
+        col += len(labels) * 2
     ws.cell(1, col, "Total Region Sales")
     ws.cell(3, col, "Sales")
     ws.cell(3, col + 1, "Closing")
@@ -136,3 +137,15 @@ def test_text_in_quantity_cell_is_reported():
     result = parse_secondary_sheet(raw, PRODUCTS, month=10)
     assert [line["sales_qty"] for line in result["lines"]] == [3]
     assert any("Text found" in warning for warning in result["warnings"])
+
+
+def test_week_5_is_kept_as_its_own_week():
+    # Sheet with 5 weeks: one stockist, Week 5 Sales/Closing at columns 12/13.
+    raw = workbook_bytes(stockists=("Nest",), weeks=5, rows=[{2: "Zyora Mouthwash 200ml", 3: 162, 4: 2, 12: 3, 13: 7}])
+    result = parse_secondary_sheet(raw, PRODUCTS, month=10)
+    by_week = {line["week"]: line for line in result["lines"]}
+    assert set(by_week) == {1, 5}
+    assert by_week[5]["sales_qty"] == 3
+    assert by_week[5]["closing_qty"] == 7
+    assert 5 in result["weeks_with_data"]
+    assert not any("Week 5" in w for w in result["warnings"])

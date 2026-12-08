@@ -6,7 +6,8 @@ import { secondaryAPI } from '../api';
 
 const MONTHS = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
-const WEEKS = [1, 2, 3, 4];
+// Week 5 is optional: months where a rep reports 5 weeks put the extra days there.
+const WEEKS = [1, 2, 3, 4, 5];
 
 const inr = value => `₹${Math.round(Number(value) || 0).toLocaleString('en-IN')}`;
 const qty = value => (Number(value) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -34,7 +35,7 @@ function summarise(lines, groupKey, labelOf) {
   lines.forEach(line => {
     const key = groupKey(line);
     const group = groups[key] || (groups[key] = { key, label: labelOf(line), line, weeks: emptyWeeks(), items: {} });
-    const week = group.weeks[line.week] || group.weeks[4];
+    const week = group.weeks[line.week] || group.weeks[5];
     week.qty += Number(line.sales_qty) || 0;
     week.value += Number(line.sales_value) || 0;
     if (Number(line.closing_qty) > 0) {
@@ -44,7 +45,7 @@ function summarise(lines, groupKey, labelOf) {
     }
     const itemKey = `${line.associate_id}|${line.stockist_key}|${line.source_product_name}`;
     const item = group.items[itemKey] || (group.items[itemKey] = { line, weeks: emptyWeeks() });
-    const itemWeek = item.weeks[line.week] || item.weeks[4];
+    const itemWeek = item.weeks[line.week] || item.weeks[5];
     itemWeek.qty += Number(line.sales_qty) || 0;
     itemWeek.value += Number(line.sales_value) || 0;
     if (Number(line.closing_qty) > 0) {
@@ -102,7 +103,7 @@ function cellMetric(weeks, measure, selectedWeek) {
 }
 
 function addLine(weeks, line) {
-  const w = weeks[line.week] || weeks[4];
+  const w = weeks[line.week] || weeks[5];
   w.qty += Number(line.sales_qty) || 0;
   w.value += Number(line.sales_value) || 0;
   if (Number(line.closing_qty) > 0) {
@@ -408,7 +409,7 @@ export default function SecondarySalesSheet({ me, year, month, stateCode, city, 
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: 14, fontWeight: 900, color: '#0f172a' }}>Stockist sheet · {city} · {MONTHS[month]} {year}</div>
               <div style={{ fontSize: 11, color: '#64748b', marginTop: 3, maxWidth: 620 }}>
-                Upload your weekly stockist sheet (.xlsx). The <b>{MONTHS[month]}</b> tab is read: every stockist, Week 1–4 Sales and Closing.
+                Upload your weekly stockist sheet (.xlsx). The <b>{MONTHS[month]}</b> tab is read: every stockist, Week 1–4 (or Week 1–5) Sales and Closing.
                 Secondary sales = Sales units × A-Rate (Product Master PTS if the rate is blank). Each upload replaces the month.
               </div>
             </div>

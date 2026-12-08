@@ -112,12 +112,13 @@ function ProductBars({ products }) {
 // Weekly sales trend from regional submissions.
 function WeeklyTrend({ regionalRows }) {
   const weeks = useMemo(() => {
-    const totals = [0, 0, 0, 0];
+    const totals = [0, 0, 0, 0, 0];
     (regionalRows || []).forEach(r => {
-      const wi = Math.min(Math.max((r.week || 1) - 1, 0), 3);
+      const wi = Math.min(Math.max((r.week || 1) - 1, 0), 4);
       totals[wi] += Number(r.value || 0);
     });
-    return totals;
+    // Show the Week 5 bar only when some rep reported a fifth week.
+    return totals[4] > 0 ? totals : totals.slice(0, 4);
   }, [regionalRows]);
 
   const hasData = weeks.some(v => v > 0);
@@ -125,7 +126,7 @@ function WeeklyTrend({ regionalRows }) {
   const max = Math.max(1, ...weeks);
   const W = 300, H = 150, padL = 38, padB = 22, padT = 8;
   const plotW = W - padL - 8, plotH = H - padB - padT;
-  const step = plotW / 4;
+  const step = plotW / weeks.length;
   const bw = Math.min(38, step * 0.5);
 
   return (

@@ -1051,6 +1051,10 @@ function RegionalSalesPanel({ year, month, initialStateCode = 'ALL', initialCity
   const isSheetMonth = salesYear > 2026 || (salesYear === 2026 && salesMonth >= 10);
   const activeSalesWeek = isWeeklyRegionalMonth ? (week || null) : 0;
   const isAllWeeksView = isWeeklyRegionalMonth && week === 0;
+  // Week 5 exists only for stockist-sheet months; fall back to All Weeks elsewhere.
+  useEffect(() => {
+    if (!isSheetMonth && week === 5) setWeek(0);
+  }, [isSheetMonth, week]);
   const regionalStateFilter = stateCode === 'ALL' ? '' : stateCode;
   const regionalCityFilter = city === 'ALL' ? '' : city;
   const isAggregateRegionalView = stateCode === 'ALL' || city === 'ALL';
@@ -1684,7 +1688,7 @@ function RegionalSalesPanel({ year, month, initialStateCode = 'ALL', initialCity
             {isWeeklyRegionalMonth ? (
               <>
                 <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', fontWeight: 900, letterSpacing: 1.5, textTransform: 'uppercase', marginRight: 2 }}>Week</span>
-                {[0, 1, 2, 3, 4].map(w => (
+                {[0, 1, 2, 3, 4, ...(isSheetMonth ? [5] : [])].map(w => (
                   <button key={w} onClick={() => setWeek(w)}
                     style={{ padding: '5px 14px', borderRadius: 20, fontSize: 11, border: week === w ? '2px solid #F5B800' : '2px solid rgba(255,255,255,0.12)', background: week === w ? '#F5B800' : 'rgba(255,255,255,0.07)', cursor: 'pointer', fontWeight: 800, color: week === w ? '#0B1E10' : 'rgba(255,255,255,0.72)', boxShadow: week === w ? '0 2px 12px rgba(245,184,0,0.3)' : 'none' }}>
                     {w === 0 ? 'All Weeks' : `Week ${w}`}
